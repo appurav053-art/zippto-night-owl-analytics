@@ -1,0 +1,66 @@
+{
+ "memo": {
+  "title": "Night Owl: keep nights in two cities, end free delivery, fix or pause the other two",
+  "to": "CFO",
+  "cc": "Head of Growth",
+  "date": "23 December 2026",
+  "subject": "Midnight-to-4 AM delivery after 8 weeks: do nights burn cash or build a habit?",
+  "decision": "Nights burn cash as they run today, but only because of how they are set up, not because the orders are bad. Do three things: (1) end the free-delivery offer now; (2) keep nights running in Bengaluru and Mumbai; (3) give Hyderabad and Gurugram four weeks on fewer night stores, and pause them if they do not reach about 37 orders per store per night.",
+  "evidence": [
+   {
+    "headline": "A night order loses Rs 21.52; a day order earns Rs 97.17.",
+    "body": "Before the cost of keeping stores open, a night order makes Rs 48.71 (basket of Rs 475 vs Rs 575 in the day, rider cost of Rs 58 vs Rs 34). Keeping stores open adds Rs 70.23 per order (896 store-nights at Rs 2,300). Over 8 weeks nights lost Rs 6.31 lakh. A night store gets 33 orders a night and needs 47 to break even (37 if every order paid the Rs 25 fee)."
+   },
+   {
+    "headline": "The loss sits in two cities.",
+    "body": "Bengaluru (-Rs 1.77 per night order) and Mumbai (-Rs 9.41) are close to break-even at 45 and 40 orders per store-night. Hyderabad (-Rs 52.14) and Gurugram (-Rs 50.65) get only about 23 each, and account for Rs 5.29 lakh of the Rs 6.31 lakh loss."
+   },
+   {
+    "headline": "Free delivery bought extra orders from existing night users, not a habit.",
+    "body": "It raised night orders per user by 14.9% (95% CI 10.0% to 19.7%), but did not bring more users to nights (21.5% vs 21.2% tried it, p = 0.38). The lift fell from 37% in the first week to 0% in week 8. It cost Rs 24.73 of margin per night order, and total margin per user (day and night) was Rs 7.47 lower (95% CI Rs 1.16 to Rs 13.77). With everyone paying the Rs 25 fee, Bengaluru turns positive (Rs 7.90 per order) and Mumbai is about break-even (-Rs 0.74)."
+   }
+  ],
+  "growth_view": "Growth is partly right: night orders are extra orders, not moved ones. Day orders stayed flat after launch and day orders per user were the same in both groups (3.45 vs 3.42, p = 0.28); 85.7% of night customers came back at night. But night users did not start ordering more in the day (change vs other users -0.007 orders a week, p = 0.09), so nights have to pay for themselves.",
+  "impact": "Per 8 weeks: today nights lose Rs 6.31 lakh. Ending free delivery brings that to about Rs 3.68 lakh. Bengaluru and Mumbai alone would make about Rs 0.69 lakh.",
+  "risks": [
+   "Only 8 weeks of data from one season, so night demand may not hold. The forecast for the next 4 weeks is 13,990 night orders, slightly below the last 4 (14,280).",
+   "The paid-delivery scenario assumes everyone behaves like the control group did. Removing a perk can annoy users more than never offering it. Watch night orders for 2 weeks after the change.",
+   "Running fewer night stores in Hyderabad and Gurugram is untested: longer rides could lose orders and hurt the 15-minute promise (nights are on time 80.3% of the time). Treat it as a 4-week test with a stop rule.",
+   "Night refunds are higher (2.72% of GMV vs 1.81%). Counting lost margin on refunds makes a night order Rs 24.36 negative rather than Rs 21.52."
+  ]
+ },
+ "ai": {
+  "intro": "This analysis was built with an AI coding assistant (Lovable). The AI wrote the cleaning pipeline, the SQL, the dashboard and the first draft of the memo. Below is where it helped, how its work was checked, and where it was wrong.",
+  "helped": [
+   "Profiling the raw file: it found the 13 city spellings, the two timestamp formats and the duplicate pattern in minutes.",
+   "Writing the cleaning pipeline and the metric code, and the same logic a second time in SQL.",
+   "Building the dashboard and drafting the memo wording."
+  ],
+  "checks": [
+   "Two independent builds: every one of the 12 answers is produced once in Python (src/metrics.py) and once in SQL (sql/business_questions.sql). All 12 match to the last digit.",
+   "Row counts reconcile at every cleaning step: 340,249 raw rows minus 3,702 duplicates, 900 test rows, 10,005 refund rows and 8,661 cancelled orders is exactly 316,981.",
+   "The timezone rule was verified on real pairs: the same order appears as 2026-08-03 07:09:24 from the app and 2026-08-03T01:39:24Z from legacy_pos, which is exactly +05:30.",
+   "The dashboard recomputes every KPI from order-level data in the browser and is tested against the answer table.",
+   "The store cost was computed two ways (city totals, and spread over each store-night's orders) and gives the same result; no store-night had zero orders."
+  ],
+  "wrong": [
+   {
+    "what": "Duplicate count",
+    "detail": "The AI's first cleaning pass removed test orders before removing duplicates and reported 3,685 duplicate rows. A direct count on the raw file (rows minus distinct order ids) gave 3,702: 17 of the duplicate rows were test orders, so they had been counted as test rows instead. The pipeline now removes duplicates first and reports 3,702."
+   },
+   {
+    "what": "Hard-coded margin",
+    "detail": "Its first margin function typed 22% into the code instead of reading it from cost_sheet.json. The number was right, but a change to the cost sheet would have been ignored. Fixed to read the file."
+   },
+   {
+    "what": "An unverified fact in the memo draft",
+    "detail": "The first memo draft said the festive season (Diwali) fell inside the test window and may have inflated demand. Nothing in the dataset supports or needs that claim, so it was removed. The risk now only says that 8 weeks is one season."
+   },
+   {
+    "what": "A loose statistical excuse",
+    "detail": "One randomisation check (signup date) came out at p = 0.009. The AI's first wording waved it away as chance. That is not good enough at that p-value, so the effect was re-estimated with signup date, pre-launch orders and city as controls. It did not move (+0.097 night orders per user either way)."
+   }
+  ],
+  "limits": "What AI could not settle: whether Hyderabad and Gurugram would keep their night orders with fewer night stores. Nothing in the data tests that, so the memo calls it a 4-week test with a stop rule, not a finding."
+ }
+}

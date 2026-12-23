@@ -1,0 +1,7 @@
+step,issue,rows_before,rows_affected,rows_after,fix
+1,"Timestamps stamped in UTC (legacy_pos, ISO string ending in Z) mixed with IST (app)",340249,102224,340249,"Parsed all timestamps; added +05:30 to the UTC rows so every row is IST. 16,388 order rows would have been put in the wrong night/day bucket otherwise."
+2,"City spellings: 13 variants of 4 cities (aliases, lower case, trailing spaces)",340249,102359,340249,"Trimmed, lower-cased and mapped aliases (Bombay, Bangalore, BLR, Gurgaon, Hyd) to 4 canonical names."
+3,Duplicate order rows (same order_id repeated),340249,3702,336547,"Kept one row per order_id. 1,547 were the same order exported by both systems (UTC + IST copies), 2,155 were exact copies. By status: {'DELIVERED': 3477, 'REFUNDED': 123, 'CANCELLED': 102}."
+4,"Test / QA orders (is_test = True, customer C_TEST_QA, order ids starting with T, GMV of Rs 1)",336547,900,335647,Removed.
+5,"Refunds stored as separate negative-GMV rows (status REFUNDED, order_id ending in -R)",335647,10005,325642,"Moved to a refunds table keyed by the original order_id, so they never count as orders and are attributed to the original order's city, time and night/day bucket."
+6,"Cancelled orders (never delivered, no delivered_minutes)",325642,8661,316981,Removed: the analysis is on delivered orders only.
